@@ -34,3 +34,11 @@ See README "3.3.1 — Bug-fix release".
 
 ## 3.9.0
 - schematic-easy-place module (blueprint-aware look-to-place).
+
+## 3.9.0 — Build verification
+- Prepared the project at the repository root for Minecraft 1.21.11, Fabric Loader 0.18.1 and Java 21.
+- Resolved the verified Meteor 1.21.11 snapshot build and made Gradle repository resolution compatible with Fabric Loom.
+- `./gradlew clean build --stacktrace` and JUnit test tasks pass locally.
+- GitHub Actions run 49528290465 passed.
+- Verified `Shinnono-1.21.11.jar`: valid ZIP, `fabric.mod.json` entrypoint `vn.shinnono.Shinnono`, and no bundled `meteordevelopment/meteorclient` classes.
+- Not tested in real Minecraft.

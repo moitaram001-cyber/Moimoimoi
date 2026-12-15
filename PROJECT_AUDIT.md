@@ -1,15 +1,20 @@
-# Shinnono VIP 2.0.0 audit
+# Shinnono VIP 3.9.0 audit
 
-## Implemented in this source
-- Build Assist additions: offhand-first block selection and optional same-block skip.
-- Easy Place Pro settings: hold-to-place, delay, auto-switch, silent-switch, rotate, restore-rotation, skip-containers, pause-while-moving, require-ground, placement-counter and debug.
-- Client-side validation for target type, reach, container protection, placement context, build height, block survival and entity obstruction.
-- Duplicate placement suppression and retry back-off.
-- Temporary camera rotation and silent slot switching are restored in a `finally` block after the placement attempt.
-- Cyan Meteor category color and VIP metadata/README branding.
-
-## Not implemented
-- Schematic-driven Smart Build, ghost-block rendering preview, multi-position placement queue, automatic slab/stair/fence orientation presets, and graphical progress overlay. These require additional rendering/input integration and are not represented as completed features.
+## Implemented
+- Easy Place: ON/OFF module with face placement, block selection, validation, retry back-off and chat diagnostics.
+- Schematic Builder: ON/OFF module with JSON/Litematic loading, hologram colors, movement, confirmation-aware placement and orientation handling.
+- Schematic Easy Place: ON/OFF look-to-place mode using the same blueprint and orientation logic; no movement or auto placement elsewhere.
+- Litematic Reader: multiple regions, signed dimensions, bit-packed block states, 100,000-block limit and unit tests.
+- Placement Timer and inventory refill support.
 
 ## Build verification
-A real Gradle build must resolve Gradle 9.2.1, Fabric Loom, Minecraft 1.21.11 and the Meteor snapshot from remote repositories. If the build environment has no network access, compilation against those APIs cannot be verified here. Run `./gradlew clean build` with JDK 21 and network access before installing.
+- Local `./gradlew clean build --stacktrace`: successful.
+- PlacementTimerTest and LitematicReaderTest executed by Gradle test task.
+- GitHub Actions run 49528290465: successful.
+- Downloaded artifact: `Shinnono-1.21.11.jar` passed `unzip -t`.
+- Fabric metadata contains entrypoint `vn.shinnono.Shinnono`.
+- JAR contains no `meteordevelopment/meteorclient` classes.
+
+## Limitations
+- Aura/redstone-specific expansion and Litematica in-game hologram placement integration were not added in this pass.
+- Not tested in real Minecraft.

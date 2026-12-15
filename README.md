@@ -122,3 +122,12 @@ The builder now places blocks facing the way the blueprint says (stairs, slabs t
 New module **schematic-easy-place** (same ON/OFF-only style). It loads the same blueprint as Schematic Builder (newest `.litematic` in `schematics/`, else JSON), draws the cyan ghost within 12 blocks, and when you look at a face whose neighbouring position is part of the blueprint, it places the **right block with the right orientation** there (taking it from hotbar/backpack). Nothing is placed or walked automatically; looking elsewhere does nothing.
 - The blueprint origin is fixed when you enable the module (your position + 2 blocks forward), as in Schematic Builder.
 - It does not read Litematica's in-game hologram position (that would need Litematica's API as a dependency).
+
+## 3.9.0 build status
+
+- Java 21, Fabric Loader 0.18.1, Minecraft 1.21.11 and Mojang mappings.
+- Local Gradle build and tests pass.
+- GitHub Actions run: https://github.com/moitaram001-cyber/Moimoimoi/actions/runs/49528290465
+- Verified artifact: `build/libs/Shinnono-1.21.11.jar` and downloaded Actions artifact `Shinnono-1.21.11.jar`.
+- Added modules: `easy-place`, `schematic-builder`, `schematic-easy-place`.
+- Not tested in real Minecraft.
