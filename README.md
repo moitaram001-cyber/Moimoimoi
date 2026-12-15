@@ -131,3 +131,11 @@ New module **schematic-easy-place** (same ON/OFF-only style). It loads the same 
 - Verified artifact: `build/libs/Shinnono-1.21.11.jar` and downloaded Actions artifact `Shinnono-1.21.11.jar`.
 - Added modules: `easy-place`, `schematic-builder`, `schematic-easy-place`.
 - Not tested in real Minecraft.
+
+## 4.0.0 status
+
+- Added ON/OFF `schematic-aura`: shared blueprint loading, bottom-up in-range placement, confirmation waits and missing-material stop.
+- Easy Place now uses vanilla orientation search and normal shift input packets for GUI blocks.
+- `litematica-assist` is skipped because the Masa Maven metadata was unavailable for 1.21.11; no `fi/dy/masa` classes are referenced or bundled.
+- Meteor remains pinned to `1.21.11-20260810.140237-86`.
+- Not tested in real Minecraft.

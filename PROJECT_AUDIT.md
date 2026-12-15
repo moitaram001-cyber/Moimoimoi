@@ -15,6 +15,10 @@
 - Fabric metadata contains entrypoint `vn.shinnono.Shinnono`.
 - JAR contains no `meteordevelopment/meteorclient` classes.
 
+## 4.0.0 features
+- `schematic-aura` is registered and uses shared blueprint loading, transform and orientation search.
+- Easy Place uses vanilla orientation search and sends `ServerboundPlayerInputPacket` sneak state for GUI blocks.
+
 ## Limitations
-- Aura/redstone-specific expansion and Litematica in-game hologram placement integration were not added in this pass.
+- Litematica hologram assist skipped because Masa Maven metadata for Litematica and MaLiLib returned 404; no verified 1.21.11 compileOnly coordinates.
 - Not tested in real Minecraft.

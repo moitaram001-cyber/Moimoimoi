@@ -42,3 +42,11 @@ See README "3.3.1 — Bug-fix release".
 - GitHub Actions run 49528290465 passed.
 - Verified `Shinnono-1.21.11.jar`: valid ZIP, `fabric.mod.json` entrypoint `vn.shinnono.Shinnono`, and no bundled `meteordevelopment/meteorclient` classes.
 - Not tested in real Minecraft.
+
+## 4.0.0 — Blueprint Aura and Easy Place Interaction
+- Added ON/OFF `schematic-aura` module using shared `BlueprintSession` loading and orientation search.
+- Aura places bottom-up, waits for server confirmation, skips unsupported positions and stops on completion or missing materials.
+- Easy Place now searches vanilla placement orientations for directional/redstone blocks and sends server-side rotation before the use packet.
+- Easy Place sends normal 1.21.11 shift input packets around placements against GUI blocks, then restores prior input state.
+- Litematica hologram assist skipped: Litematica/MaLiLib metadata returned 404 from the Masa Maven, with no 1.21.11 matching version available.
+- Not tested in real Minecraft.
