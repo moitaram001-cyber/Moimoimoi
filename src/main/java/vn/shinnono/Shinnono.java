@@ -9,6 +9,7 @@ import meteordevelopment.meteorclient.systems.modules.Modules;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import vn.shinnono.modules.EasyPlaceModule;
+import vn.shinnono.modules.SchematicAuraModule;
 import vn.shinnono.modules.SchematicBuilderModule;
 
 public class Shinnono extends MeteorAddon {
@@ -25,6 +26,7 @@ public class Shinnono extends MeteorAddon {
         Modules.get().add(new SchematicBuilderModule());
         Modules.get().add(new SchematicBuilderModule("schematic-easy-place",
             "Easy Place by blueprint: look at a spot the cyan ghost marks and the right block is placed with the right orientation.", true));
+        Modules.get().add(new SchematicAuraModule());
         LOG.info("Shinnono initialized");
     }
 

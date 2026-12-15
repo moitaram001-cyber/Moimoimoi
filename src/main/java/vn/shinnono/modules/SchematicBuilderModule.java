@@ -38,6 +38,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import vn.shinnono.Shinnono;
 import vn.shinnono.core.LitematicReader;
 import vn.shinnono.inventory.InventoryRefill;
+import vn.shinnono.systems.BlueprintSession;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -94,6 +95,7 @@ public class SchematicBuilderModule extends Module {
 
 
     private final boolean lookMode;
+    private final BlueprintSession session = new BlueprintSession();
     private final Map<Long, Entry> byPos = new HashMap<>();
     private long lastNotice;
 
@@ -119,22 +121,14 @@ public class SchematicBuilderModule extends Module {
             return;
         }
         try {
-            Path gameDir = FabricLoader.getInstance().getGameDir();
-            // Litematica saves schematics in <game dir>/schematics: use the newest .litematic there.
-            Path litematic = newestLitematic(gameDir.resolve("schematics"));
-            if (litematic != null) {
-                loadLitematic(litematic);
-            } else {
-                Path path = gameDir.resolve(DEFAULT_FILE);
-                if (!Files.exists(path)) {
-                    Files.createDirectories(path.getParent());
-                    Files.writeString(path, SAMPLE);
-                    info("No Litematica file found. Created sample blueprint at %s.", path);
-                }
-                load(path);
+            session.clear();
+            session.loadNewestOrJson(mc);
+            origin = session.origin();
+            blocks.clear();
+            for (BlueprintSession.Entry shared : session.blocks()) {
+                blocks.add(new Entry(shared.x(), shared.y(), shared.z(), shared.block(), shared.name(), shared.props()));
             }
-            origin = mc.player.blockPosition().relative(mc.player.getDirection(), 2)
-                .offset(0, 0, 0);
+            session.setOrigin(origin);
             byPos.clear();
             if (lookMode) {
                 for (Entry e : blocks) byPos.put(blueprintPos(e).asLong(), e);
@@ -338,56 +332,11 @@ public class SchematicBuilderModule extends Module {
      * The state is computed with the game's own getStateForPlacement, so it matches what the server will do.
      */
     private Plan findPlan(BlockPos target, Entry entry, ItemStack stack, double reach) {
-        boolean orient = controllable(entry);
-        Vec3 eye = mc.player.getEyePosition();
-        float origYaw = mc.player.getYRot(), origPitch = mc.player.getXRot();
-        Plan best = null;
-        int bestScore = -1;
-        double bestDist = Double.MAX_VALUE;
-        try {
-            for (Direction dir : Direction.values()) {
-                BlockPos support = target.relative(dir);
-                BlockState ss = mc.level.getBlockState(support);
-                if (ss.isAir() || ss.canBeReplaced()) continue;
-                // Clicking a container/GUI block would open it instead of placing.
-                if (!mc.player.isShiftKeyDown() && ss.getMenuProvider(mc.level, support) != null) continue;
-                Direction face = dir.getOpposite();
-                double[] heights = orient && face.getAxis().isHorizontal() ? new double[] {0, 0.25, -0.25} : new double[] {0};
-                for (double dy : heights) {
-                    Vec3 point = Vec3.atCenterOf(support).add(
-                        face.getStepX() * 0.5, face.getStepY() * 0.5 + dy, face.getStepZ() * 0.5);
-                    double dist = eye.distanceToSqr(point);
-                    if (dist > reach * reach) continue;
-                    BlockHitResult hit = new BlockHitResult(point, face, support, false);
-                    float[] yaws = orient ? SEARCH_YAWS : new float[] {origYaw};
-                    float[] pitches = orient ? SEARCH_PITCHES : new float[] {origPitch};
-                    for (float yaw : yaws) {
-                        for (float pitch : pitches) {
-                            if (orient) {
-                                mc.player.setYRot(yaw);
-                                mc.player.setXRot(pitch);
-                            }
-                            BlockPlaceContext ctx = new BlockPlaceContext(mc.player, InteractionHand.MAIN_HAND, stack, hit);
-                            if (!ctx.canPlace() || !ctx.getClickedPos().equals(target)) continue;
-                            BlockState state = entry.block().getStateForPlacement(ctx);
-                            if (state == null || !state.canSurvive(mc.level, target)
-                                || !mc.level.isUnobstructed(state, target, CollisionContext.of(mc.player))) continue;
-                            int score = orient ? matchScore(state, entry.props()) : 0;
-                            if (score > bestScore || (score == bestScore && dist < bestDist)) {
-                                bestScore = score;
-                                bestDist = dist;
-                                best = new Plan(hit, state, yaw, pitch, orient);
-                            }
-                        }
-                    }
-                }
-            }
-        } finally {
-            // The search only borrows the rotation; always restore it.
-            mc.player.setYRot(origYaw);
-            mc.player.setXRot(origPitch);
-        }
-        return best;
+        session.setOrigin(origin);
+        BlueprintSession.Plan shared = session.findPlan(mc, target,
+            new BlueprintSession.Entry(entry.x, entry.y, entry.z, entry.block, entry.name, entry.props), stack, reach);
+        if (shared == null) return null;
+        return new Plan(shared.hit(), shared.state(), shared.yaw(), shared.pitch(), shared.rotate());
     }
 
     private static boolean controllable(Entry entry) {
@@ -452,21 +401,11 @@ public class SchematicBuilderModule extends Module {
         }
     }
 
-    /**
-     * Applies mirror operations followed by clockwise quarter-turn rotations around
-     * the blueprint origin. Preview and placement use this same transform.
-     */
+    /** Uses the shared blueprint transform for preview and placement. */
     private BlockPos blueprintPos(Entry entry) {
-        int x = false ? -entry.x : entry.x;
-        int z = false ? -entry.z : entry.z;
-        int tx, tz;
-        switch (0) {
-            case 1 -> { tx = -z; tz = x; }
-            case 2 -> { tx = -x; tz = -z; }
-            case 3 -> { tx = z; tz = -x; }
-            default -> { tx = x; tz = z; }
-        }
-        return origin.offset(tx, entry.y, tz);
+        session.setOrigin(origin);
+        return session.blueprintPos(new BlueprintSession.Entry(entry.x, entry.y, entry.z,
+            entry.block, entry.name, entry.props));
     }
 
     /** Hold forward (and jump when blocked) toward the target. Only active in WALK mode. */
