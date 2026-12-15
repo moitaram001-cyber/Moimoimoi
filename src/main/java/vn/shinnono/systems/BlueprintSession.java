@@ -153,6 +153,51 @@ public final class BlueprintSession {
         return found;
     }
 
+    public Plan findVanillaPlan(Minecraft mc, BlockPos target, ItemStack stack, double reach) {
+        Vec3 eye = mc.player.getEyePosition();
+        float originalYaw = mc.player.getYRot(), originalPitch = mc.player.getXRot();
+        float[] yaws = {originalYaw, 0f, 90f, 180f, -90f};
+        float[] pitches = {originalPitch, 0f, -90f, 90f};
+        Plan best = null;
+        double bestDistance = Double.MAX_VALUE;
+        try {
+            for (Direction direction : Direction.values()) {
+                BlockPos support = target.relative(direction);
+                BlockState supportState = mc.level.getBlockState(support);
+                if (supportState.isAir() || supportState.canBeReplaced()) continue;
+                Direction face = direction.getOpposite();
+                double[] heights = face.getAxis().isHorizontal()
+                    ? new double[] {0, 0.25, -0.25} : new double[] {0};
+                for (double dy : heights) {
+                    Vec3 point = Vec3.atCenterOf(support).add(face.getStepX() * 0.5,
+                        face.getStepY() * 0.5 + dy, face.getStepZ() * 0.5);
+                    double distance = eye.distanceToSqr(point);
+                    if (distance > reach * reach) continue;
+                    BlockHitResult hit = new BlockHitResult(point, face, support, false);
+                    for (float yaw : yaws) {
+                        for (float pitch : pitches) {
+                            mc.player.setYRot(yaw);
+                            mc.player.setXRot(pitch);
+                            BlockPlaceContext context = new BlockPlaceContext(mc.player, InteractionHand.MAIN_HAND, stack, hit);
+                            if (!context.canPlace() || !context.getClickedPos().equals(target)) continue;
+                            BlockState state = ((BlockItem) stack.getItem()).getBlock().getStateForPlacement(context);
+                            if (state == null || !state.canSurvive(mc.level, target)
+                                || !mc.level.isUnobstructed(state, target, CollisionContext.of(mc.player))) continue;
+                            if (distance < bestDistance) {
+                                bestDistance = distance;
+                                best = new Plan(hit, state, yaw, pitch, true);
+                            }
+                        }
+                    }
+                }
+            }
+        } finally {
+            mc.player.setYRot(originalYaw);
+            mc.player.setXRot(originalPitch);
+        }
+        return best;
+    }
+
     public Plan findPlan(Minecraft mc, BlockPos target, Entry entry, ItemStack stack, double reach) {
         boolean orient = controllable(entry);
         Vec3 eye = mc.player.getEyePosition();

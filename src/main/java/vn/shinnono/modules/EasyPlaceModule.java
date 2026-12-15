@@ -9,6 +9,10 @@ import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.meteorclient.utils.player.FindItemResult;
 import meteordevelopment.meteorclient.utils.player.InvUtils;
 import meteordevelopment.orbit.EventHandler;
+import meteordevelopment.meteorclient.utils.player.Rotations;
+import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket;
+import net.minecraft.world.entity.player.Input;
+import vn.shinnono.systems.BlueprintSession;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -90,11 +94,7 @@ public class EasyPlaceModule extends Module {
         }
 
         BlockPos clicked = hit.getBlockPos();
-        if (true && !mc.player.isShiftKeyDown()
-            && mc.level.getBlockState(clicked).getMenuProvider(mc.level, clicked) != null) {
-            dbg("target is a container");
-            return;
-        }
+        boolean guiBlock = mc.level.getBlockState(clicked).getMenuProvider(mc.level, clicked) != null;
 
         // Select the most useful block source for construction: main hand, offhand,
         // then hotbar. The selected hand is carried through validation and placement.
@@ -149,18 +149,42 @@ public class EasyPlaceModule extends Module {
         }
 
         try {
-            if (false) lookAt(hit.getLocation());
-
-            InteractionResult result = mc.gameMode.useItemOn(mc.player, hand, hit);
-            if (result.consumesAction()) {
-                mc.player.swing(hand);
-                timer.markPlaced(key, DELAY, DUPLICATE_WINDOW_TICKS);
-                if (false) acceptedPlacements++;
-                dbg("placed at " + placePos + " (session total=" + acceptedPlacements + ")");
-            } else {
-                timer.markFailed(key);
-                notice("rejected at " + placePos + " (failures=" + timer.failures() + ")");
-            }
+            BlueprintSession.Plan plan = new BlueprintSession().findVanillaPlan(mc, placePos, stack, range);
+            BlockHitResult useHit = plan != null ? plan.hit() : hit;
+            InteractionHand placeHand = hand;
+            BlockPos finalPlacePos = placePos;
+            long finalKey = key;
+            boolean wasKeyDown = mc.options.keyShift.isDown();
+            Input oldInput = mc.player.input.keyPresses;
+            Runnable action = () -> {
+                if (guiBlock) {
+                    mc.options.keyShift.setDown(true);
+                    mc.player.input.keyPresses = new Input(oldInput.forward(), oldInput.backward(),
+                        oldInput.left(), oldInput.right(), oldInput.jump(), true, oldInput.sprint());
+                    mc.getConnection().send(new ServerboundPlayerInputPacket(mc.player.input.keyPresses));
+                }
+                try {
+                    InteractionResult result = mc.gameMode.useItemOn(mc.player, placeHand, useHit);
+                    if (result.consumesAction()) {
+                        mc.player.swing(placeHand);
+                        timer.markPlaced(finalKey, DELAY, DUPLICATE_WINDOW_TICKS);
+                        if (false) acceptedPlacements++;
+                        dbg("placed at " + finalPlacePos + " (session total=" + acceptedPlacements + ")");
+                    } else {
+                        timer.markFailed(finalKey);
+                        notice("rejected at " + finalPlacePos + " (failures=" + timer.failures() + ")");
+                    }
+                } finally {
+                    if (guiBlock) {
+                        mc.player.input.keyPresses = new Input(oldInput.forward(), oldInput.backward(),
+                            oldInput.left(), oldInput.right(), oldInput.jump(), oldInput.shift(), oldInput.sprint());
+                        mc.getConnection().send(new ServerboundPlayerInputPacket(mc.player.input.keyPresses));
+                        mc.options.keyShift.setDown(wasKeyDown);
+                    }
+                }
+            };
+            if (plan != null) Rotations.rotate(plan.yaw(), plan.pitch(), action);
+            else action.run();
         } finally {
             // Always switch back, even if the interaction throws. Rotation is intentionally NOT
             // restored: the server reads our rotation to orient stairs/pistons etc.
