@@ -1,0 +1,13 @@
+{
+  "blocks": [
+    { "x": 0, "y": 0, "z": 0, "block": "minecraft:stone" },
+    { "x": 1, "y": 0, "z": 0, "block": "minecraft:stone" },
+    { "x": 2, "y": 0, "z": 0, "block": "minecraft:stone" },
+    { "x": 0, "y": 0, "z": 1, "block": "minecraft:stone" },
+    { "x": 1, "y": 0, "z": 1, "block": "minecraft:stone" },
+    { "x": 2, "y": 0, "z": 1, "block": "minecraft:stone" },
+    { "x": 0, "y": 0, "z": 2, "block": "minecraft:stone" },
+    { "x": 1, "y": 0, "z": 2, "block": "minecraft:stone" },
+    { "x": 2, "y": 0, "z": 2, "block": "minecraft:stone" }
+  ]
+}

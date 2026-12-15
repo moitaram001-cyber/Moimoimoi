@@ -1,0 +1,36 @@
+# Changelog
+
+## 3.3.0 — Smart Blueprint Cyan
+- Added blueprint quarter-turn rotation (0°, 90°, 180°, 270°) around the origin.
+- Added independent X/Z mirroring before rotation.
+- Added world X/Y/Z origin offsets for moving the blueprint without editing its JSON.
+- Preview and placement share one coordinate transform, preventing visual/build position drift.
+- Existing placement confirmation, retry, safety, and ghost preview behavior retained.
+
+## 3.2.0 — Ghost Placement Cyan
+- Added cyan schematic hologram preview with current, blocked, and completed position colors.
+- Added preview-only mode, preview render cap, and completed-position visibility setting.
+
+## 3.3.1
+See README "3.3.1 — Bug-fix release".
+
+## 3.4.0
+- Schematic Builder: movement mode (WALK).
+
+## 3.5.0
+- Removed all settings; modules are plain ON/OFF with built-in defaults. Sample blueprint auto-created.
+
+## 3.5.1
+- Easy Place: continuous while enabled; chat diagnostics.
+
+## 3.6.0
+- Auto-refill from backpack (`InventoryRefill`).
+
+## 3.7.0
+- LitematicReader + auto-load newest .litematic from schematics/.
+
+## 3.8.0
+- Orientation-aware placement (state search + server-side rotation), palette/JSON properties.
+
+## 3.9.0
+- schematic-easy-place module (blueprint-aware look-to-place).

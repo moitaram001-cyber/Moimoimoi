@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "shinnono",
+  "version": "${version}",
+  "name": "Shinnono VIP",
+  "description": "Shinnono VIP building tools for Meteor Client on Minecraft 1.21.11.",
+  "authors": ["Shinnono"],
+  "contact": {},
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "meteor": ["vn.shinnono.Shinnono"]
+  },
+  "depends": {
+    "java": ">=21",
+    "minecraft": "1.21.11",
+    "fabricloader": ">=0.18.0",
+    "meteor-client": "*"
+  },
+  "custom": {
+    "meteor-client:color": "0,220,255"
+  }
+}
